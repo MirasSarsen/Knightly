@@ -1,0 +1,11 @@
+export type Student={id:string;name:string;group:string;rating:number;desc:string};
+export type Trainer={id:string;name:string;specialty:string;desc:string};
+export type Lesson={id:string;day:string;time:string;label:string};
+export type Tournament={id:string;name:string;date:string;level:string;location:string;format:string};
+export type Task={id:string;title:string;group:string;due:string;description:string;done:boolean};
+export type Application={id:string;fullName:string;contact:string;age:string;experience:string;createdAt:string;status:'new'|'accepted'|'declined'};
+export type Academy={students:Student[];trainers:Trainer[];schedule:Lesson[];tournaments:Tournament[];tasks:Task[];applications:Application[]};
+export type Collection=Exclude<keyof Academy,'applications'>;
+export const collections=['students','trainers','schedule','tournaments','tasks'] as const;
+export const titles:Record<Collection,string>={students:'Ученики',trainers:'Тренеры',schedule:'Расписание',tournaments:'Турниры',tasks:'Задания'};
+export const days=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];

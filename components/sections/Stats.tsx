@@ -1,27 +1,3 @@
-import Container from "@/components/ui/Container";
-
-const stats = [
-  { value: "N", label: "Учеников в академии" },
-  { value: "N", label: "Тренеров" },
-  { value: "N", label: "Лет работы" },
-  { value: "N", label: "Партий проанализировано" },
-];
-
-export default function Stats() {
-  return (
-    <section className="border-y border-border bg-muted/40 py-14">
-      <Container>
-        <dl className="grid grid-cols-2 gap-8 text-center md:grid-cols-4">
-          {stats.map((stat) => (
-            <div key={stat.label} className="flex flex-col gap-1">
-              <dt className="text-3xl font-semibold tracking-tight text-primary sm:text-4xl">
-                {stat.value}
-              </dt>
-              <dd className="text-sm text-muted-foreground">{stat.label}</dd>
-            </div>
-          ))}
-        </dl>
-      </Container>
-    </section>
-  );
-}
+import Container from '@/components/ui/Container';
+const stats=[{value:'01',label:'Учебное расписание'},{value:'02',label:'Турнирный календарь'},{value:'03',label:'Шахматная лаборатория'},{value:'04',label:'Кабинет тренера'}];
+export default function Stats(){return <section className="border-y border-border bg-muted/40 py-10"><Container><dl className="grid grid-cols-2 gap-8 text-center md:grid-cols-4">{stats.map(s=><div key={s.label}><dt className="text-3xl font-semibold text-primary">{s.value}</dt><dd className="mt-2 text-sm text-muted-foreground">{s.label}</dd></div>)}</dl></Container></section>}

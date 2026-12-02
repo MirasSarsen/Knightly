@@ -2,7 +2,7 @@ import Image from "next/image";
 import { ArrowRight, Play } from "lucide-react";
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
-import Badge from "@/components/ui/Badge";
+
 
 export default function Hero() {
   return (
@@ -18,9 +18,10 @@ export default function Hero() {
       <Container className="grid items-center gap-12 py-20 lg:grid-cols-2 lg:py-28">
         <div className="flex flex-col items-start gap-6">
 
-          <h2 className="text-balance text-3xl font-semibold leading-tight tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+          <span className="eyebrow">CHESS ACADEMY / TRAIN · PLAY · GROW</span>
+          <h1 className="text-balance text-3xl font-semibold leading-tight tracking-tight text-foreground sm:text-4xl lg:text-5xl">
             Рабочее пространство нашей шахматной академии
-          </h2>
+          </h1>
 
           <p className="max-w-lg text-pretty text-lg leading-relaxed text-muted-foreground">
             Knightly — платформа, созданная специально для нашей академии:
@@ -29,13 +30,13 @@ export default function Hero() {
           </p>
 
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Button as="a" href="/dashboard" variant="primary" size="lg">
-              Войти в личный кабинет
+            <Button as="a" href="/online-game" variant="primary" size="lg">
+              Начать тренировку
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
-            <Button as="a" href="#features" variant="secondary" size="lg">
+            <Button as="a" href="/register" variant="secondary" size="lg">
               <Play className="h-4 w-4" aria-hidden="true" />
-              Как это работает
+              Записаться в академию
             </Button>
           </div>
         </div>

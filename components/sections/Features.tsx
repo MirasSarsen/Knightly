@@ -1,32 +1,33 @@
 import { Users, LineChart, Trophy, NotebookPen } from "lucide-react";
+import Link from "next/link";
 import Container from "@/components/ui/Container";
 import Card from "@/components/ui/Card";
 import Badge from "@/components/ui/Badge";
 
 const features = [
   {
-    Icon: Users,
+    Icon: Users, href: "/students",
     title: "Управление учениками",
     description:
       "Профили, рейтинги и группы каждого ученика академии. Тренеры и наставники — в одном месте.",
   },
   {
-    Icon: LineChart,
+    Icon: LineChart, href: "/online-game",
     title: "Анализ партий",
     description:
-      "Загружайте партии и разбирайте их ход за ходом с помощью движка, превращая ошибки в уроки.",
+      "Разбирайте позиции по FEN, просматривайте историю ходов и сохраняйте PGN.",
   },
   {
-    Icon: Trophy,
+    Icon: Trophy, href: "/tournaments",
     title: "Отслеживание турниров",
     description:
-      "Результаты турниров, изменение рейтинга и достижения наших игроков — под рукой.",
+      "Календарь соревнований, уровни участников и места проведения.",
   },
   {
-    Icon: NotebookPen,
+    Icon: NotebookPen, href: "/tasks",
     title: "Домашние задания",
     description:
-      "Задания по тактике, дебютам и эндшпилю, с отслеживанием выполнения и точности каждого ученика.",
+      "Задания для учебных групп, сроки и отметки о завершении.",
   },
 ];
 
@@ -46,7 +47,7 @@ export default function Features() {
         </div>
 
         <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {features.map(({ Icon, title, description }) => (
+          {features.map(({ Icon, title, description, href }) => (
             <Card key={title} className="flex flex-col gap-4">
               <span className="flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-muted text-primary">
                 <Icon className="h-5 w-5" aria-hidden="true" />
@@ -55,6 +56,7 @@ export default function Features() {
               <p className="text-sm leading-relaxed text-muted-foreground">
                 {description}
               </p>
+              <Link href={href} className="mt-auto text-primary text-sm font-medium">Открыть раздел →</Link>
             </Card>
           ))}
         </div>

@@ -20,11 +20,10 @@ export default function CTA() {
               Всё для тренировок — в одном личном кабинете
             </h2>
             <p className="text-pretty text-lg leading-relaxed text-muted-foreground">
-              Ученики и тренеры нашей академии могут войти и продолжить
-              работу: расписание, партии, домашние задания и турниры.
+              Тренеры могут управлять расписанием, учениками и заданиями. Шахматная лаборатория доступна всем.
             </p>
             <Button as="a" href="/dashboard" variant="primary" size="lg">
-              Войти
+              Кабинет тренера
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
           </div>

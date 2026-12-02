@@ -10,11 +10,15 @@ import Logo from "@/components/layout/Logo";
 
 export default function RegisterPage() {
   const [submitted, setSubmitted] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    // TODO: отправка данных на бэкенд (API route / сервис)
-    setSubmitted(true);
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault(); setBusy(true); setError("");
+    const values = Object.fromEntries(new FormData(e.currentTarget));
+    try { const r = await fetch("/api/applications", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(values)}); const d = await r.json(); if (!r.ok) throw new Error(d.error); setSubmitted(true); }
+    catch (e) {setError(e instanceof Error ? e.message : "Не удалось отправить заявку");}
+    finally {setBusy(false);}
   }
 
   if (submitted) {
@@ -25,8 +29,7 @@ export default function RegisterPage() {
             Заявка отправлена
           </h1>
           <p className="mt-3 text-muted-foreground">
-            Мы получили вашу заявку. Тренер свяжется с вами в ближайшее
-            время, чтобы подтвердить участие и выдать доступ к платформе.
+            Мы получили вашу заявку. Она сохранена в системе и доступна администратору академии.
           </p>
           <Button as="a" href="/" variant="secondary" className="mt-6">
             Вернуться на главную
@@ -66,7 +69,7 @@ export default function RegisterPage() {
           <Input
             label="Возраст"
             name="age"
-            type="number"
+            type="number" min={3} max={120}
             placeholder="Например, 12"
           />
           <Input
@@ -75,13 +78,15 @@ export default function RegisterPage() {
             placeholder="Например: новичок, 3 разряд, рейтинг 1400"
           />
 
-          <Button type="submit" variant="primary" className="mt-2">
-            Отправить заявку
+          <p className="text-xs text-muted-foreground">Данные будут доступны администратору академии для обработки заявки.</p>
+          {error && <p role="alert" className="error">{error}</p>}
+          <Button type="submit" disabled={busy} variant="primary" className="mt-2">
+            {busy ? "Отправка…" : "Отправить заявку"}
           </Button>
         </form>
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
-          Уже есть доступ?{" "}
+          Вы тренер?{" "}
           <Link href="/dashboard" className="font-medium text-foreground hover:underline">
             Войти
           </Link>
