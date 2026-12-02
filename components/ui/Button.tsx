@@ -38,26 +38,34 @@ type ButtonAsLink = {
 } & AnchorHTMLAttributes<HTMLAnchorElement>;
 
 export default function Button(props: ButtonAsButton | ButtonAsLink) {
-  const {
-    variant = "primary",
-    size = "md",
-    className = "",
-    children,
-    ...rest
-  } = props as ButtonAsButton & ButtonAsLink;
-
   if (props.as === "a") {
-    const { as: _as, ...anchorRest } = rest as ButtonAsLink;
+    const {
+      as: _as,
+      variant = "primary",
+      size = "md",
+      className = "",
+      children,
+      ...rest
+    } = props;
+
     return (
-      <a className={classes(variant, size, className)} {...anchorRest}>
+      <a className={classes(variant, size, className)} {...rest}>
         {children}
       </a>
     );
   }
 
-  const { as: _as, ...buttonRest } = rest as ButtonAsButton;
+  const {
+    as: _as,
+    variant = "primary",
+    size = "md",
+    className = "",
+    children,
+    ...rest
+  } = props;
+
   return (
-    <button className={classes(variant, size, className)} {...buttonRest}>
+    <button className={classes(variant, size, className)} {...rest}>
       {children}
     </button>
   );
