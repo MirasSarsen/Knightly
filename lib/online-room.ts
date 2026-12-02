@@ -1,4 +1,4 @@
-import {randomBytes} from 'node:crypto';
+import {randomBytes,createHash} from 'node:crypto';
 import {fromFEN,toFEN,legalMoves,notation,apply,status,type Color} from './chess';
 import type {RoomView} from './online-types';
 export class RoomError extends Error {constructor(message:string,public readonly code:number){super(message);}}
@@ -7,7 +7,9 @@ export const roomCode=()=>randomBytes(5).toString('hex').toUpperCase();
 export const playerToken=()=>randomBytes(32).toString('hex');
 export function newRoom(code:string,white:string):Room{const now=Date.now();return {code,revision:0,fens:[toFEN(fromFEN())],moves:[],lastMove:null,white,black:null,resigned:null,createdAt:now,updatedAt:now};}
 export function playerColor(r:Room,token:unknown):Color{if(typeof token==='string'&&token.length===64){if(r.white===token)return 'w';if(r.black===token)return 'b';}throw new RoomError('Недействительный ключ игрока. Откройте комнату в исходном браузере.',403);}
-export function viewRoom(r:Room,token:unknown):RoomView{return {code:r.code,revision:r.revision,fens:r.fens,moves:r.moves,lastMove:r.lastMove,joined:Boolean(r.black),color:playerColor(r,token),resigned:r.resigned,createdAt:r.createdAt};}
+// Derive an opaque notification channel; it is not a player credential.
+export const roomTopic=(r:Room)=>'knightly:'+createHash('sha256').update('notify:'+r.white).digest('hex');
+export function viewRoom(r:Room,token:unknown):RoomView{return {code:r.code,revision:r.revision,fens:r.fens,moves:r.moves,lastMove:r.lastMove,joined:Boolean(r.black),color:playerColor(r,token),resigned:r.resigned,createdAt:r.createdAt,realtimeTopic:roomTopic(r)};}
 export function joinRoom(r:Room,token:string){if(r.black)throw new RoomError('Комната уже заполнена.',409);r.black=token;r.revision++;r.updatedAt=Date.now();return r;}
 function assertActive(r:Room,token:unknown,revision:unknown){const color=playerColor(r,token);if(revision!==r.revision)throw new RoomError('Позиция изменилась. Дождитесь синхронизации.',409);if(!r.black)throw new RoomError('Ожидаем второго игрока.',409);const history=r.fens.map(f=>fromFEN(f)),p=history[history.length-1];const state=status(p,history);if(r.resigned||!['playing','check'].includes(state))throw new RoomError('Партия уже завершена.',409);return {color,p};}
 export function playRoom(r:Room,token:unknown,revision:unknown,raw:unknown){const {color,p}=assertActive(r,token,revision);if(color!==p.turn)throw new RoomError('Сейчас ход соперника.',409);if(!raw||typeof raw!=='object')throw new RoomError('Некорректный ход.',400);const m=raw as Record<string,unknown>;if(typeof m.from!=='number'||typeof m.to!=='number'||!Number.isInteger(m.from)||!Number.isInteger(m.to)||m.from<0||m.from>63||m.to<0||m.to>63)throw new RoomError('Некорректные клетки.',400);const move=legalMoves(p,m.from).find(x=>x.to===m.to&&x.promotion===m.promotion);if(!move)throw new RoomError('Нелегальный ход.',400);if(r.moves.length>=2000)throw new RoomError('Достигнут лимит длины партии.',409);r.moves.push(notation(p,move));r.fens.push(toFEN(apply(p,move)));r.lastMove={from:move.from,to:move.to};r.revision++;r.updatedAt=Date.now();return r;}

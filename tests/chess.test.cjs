@@ -1,4 +1,4 @@
-const test=require('node:test');const assert=require('node:assert/strict');const {fromFEN,toFEN,legalMoves,apply,index,inCheck,status,notation,bestMove,positionKey}=require('../.test-build/chess.js');
+const test=require('node:test');const assert=require('node:assert/strict');const {fromFEN,toFEN,legalMoves,apply,index,inCheck,status,notation,bestMove,positionKey}=require('../.test-build/lib/chess.js');
 function move(p,from,to,promotion){const m=legalMoves(p,index(from)).find(m=>m.to===index(to)&&m.promotion===promotion);assert.ok(m,`illegal ${from}-${to}`);return apply(p,m);}
 function perft(p,n){if(n===0)return 1;return legalMoves(p).reduce((sum,m)=>sum+perft(apply(p,m),n-1),0);}
 test('starting position: standard perft 20, 400, 8902, 197281',()=>{const p=fromFEN();assert.equal(toFEN(p),'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');for(const [n,v] of [[1,20],[2,400],[3,8902],[4,197281]])assert.equal(perft(p,n),v);});
