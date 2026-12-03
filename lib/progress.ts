@@ -1,9 +1,10 @@
+import type {Payments} from './manual-payments';
 import type {DemoPlan} from './demo-plan';
 import type {Competition} from './competition';
 export const skills = ['Тактика','Дебют','Эндшпиль','Стратегия','Защита','Расчёт вариантов'] as const;
 export type Assessment = { skill: number; score: number; note: string; at: string };
 export type Passport = { studentId: string; accessHash: string; assessments: Assessment[]; demoPlan?: DemoPlan };
-export type Progress = { passports: Passport[]; competitions?: Competition[] };
+export type Progress = { passports: Passport[]; competitions?: Competition[]; payments?: Payments };
 export const initialProgress = (): Progress => ({passports: []});
 export function text(value: unknown, max: number, optional = false): string {
   if (typeof value !== 'string' || value.trim().length > max || (!optional && !value.trim())) throw Error('Проверьте заполнение полей');

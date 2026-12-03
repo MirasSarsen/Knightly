@@ -15,6 +15,7 @@ function handler({admin=false, hash=null} = {}) {
     '@/lib/progress-store':{currentHash:async()=>hash,getProgress:async()=>{reads++;return state;}},
     '@/lib/progress':require('../.test-build/lib/progress.js'),
     '@/lib/competition':require('../.test-build/lib/competition.js'),
+    '@/lib/manual-payments':require('../.test-build/lib/manual-payments.js'),
     '@/lib/demo-plan':require('../.test-build/lib/demo-plan.js'),
   };
   const source=fs.readFileSync(path.join(__dirname,'../app/api/academy-progress/route.ts'),'utf8');
