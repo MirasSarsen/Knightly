@@ -86,11 +86,12 @@ export default function RegisterPage() {
         </form>
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
-          Вы тренер?{" "}
-          <Link href="/dashboard" className="font-medium text-foreground hover:underline">
-            Войти
+          Уже учитесь в академии?{" "}
+          <Link href="/passport" className="font-medium text-foreground hover:underline">
+            Войти как ученик
           </Link>
         </p>
+        <Link href="/login" className="action mt-3 w-full">Все варианты входа</Link>
       </Card>
     </Container>
   );

@@ -22,8 +22,8 @@ export default function CTA() {
             <p className="text-pretty text-lg leading-relaxed text-muted-foreground">
               Тренеры могут управлять расписанием, учениками и заданиями. Шахматная лаборатория доступна всем.
             </p>
-            <Button as="a" href="/dashboard" variant="primary" size="lg">
-              Кабинет тренера
+            <Button as="a" href="/login" variant="primary" size="lg">
+              Войти в академию
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
           </div>

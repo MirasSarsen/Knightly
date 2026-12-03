@@ -4,6 +4,9 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Шахматная Академия",
+  manifest: "/manifest.webmanifest",
+  icons: {apple: "/pwa/icon-180.png"},
+  appleWebApp: {capable:true,title:"Шахматы",statusBarStyle:"black-translucent"},
   description:
     "Шахматная академия: ученики, расписание, турниры и тренировочные партии.",
   keywords: [
