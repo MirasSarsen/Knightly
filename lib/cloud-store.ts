@@ -1,5 +1,5 @@
 // Server-only PostgREST adapter. Never import this module into a client component.
-type Table='knightly_academy'|'knightly_rooms';
+type Table='knightly_academy'|'knightly_rooms'|'knightly_lessons';
 type Row<T>={id:string;revision:number;state:T};
 export function cloudEnabled(){
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;
