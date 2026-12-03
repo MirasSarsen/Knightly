@@ -1,0 +1,9 @@
+'use client';
+import {useState} from 'react';
+import {skills} from '@/lib/progress';
+import type {demoReport} from '@/lib/demo-plan';
+type Demo={active:boolean;price:number;expiresAt:number|null;report:ReturnType<typeof demoReport>|null};
+export default function DemoSubscription({demo,busy,onAction}:{demo:Demo;busy:boolean;onAction:(action:'demo-start'|'demo-cancel')=>void}){
+ const [confirm,setConfirm]=useState(false);
+ return <section className="panel grid gap-3"><span className="eyebrow">ДЕМОНСТРАЦИЯ · БЕЗ ОПЛАТЫ</span><h2 className="text-2xl">Академия Плюс</h2><div><strong className="text-3xl">{demo.price.toLocaleString('ru-RU')} ₸</strong><span className="muted"> / 30 дней (тестовая цена)</span></div><p>Доступ к расширенному отчёту о динамике навыков. Это проверка сценария подписки, а не покупка: банковская карта не нужна, деньги не списываются и автопродления нет.</p>{demo.active?<><p className="notice">Тестовый доступ активен до {new Date(demo.expiresAt!).toLocaleDateString('ru-RU')}.</p><button className="action w-fit" disabled={busy} onClick={()=>onAction('demo-cancel')}>Отключить демо</button><div className="grid gap-2 sm:grid-cols-2">{demo.report?.map(r=><div key={r.skill} className="border border-border rounded-xl p-3"><strong>{skills[r.skill]}</strong><p className="muted">{r.count} оценок</p><p>{r.delta===null?'Недостаточно данных':`${r.first} → ${r.last} (${r.delta>=0?'+':''}${r.delta})`}</p></div>)}</div></>:<>{confirm?<div className="notice grid gap-3"><p>Активировать тестовый доступ на 30 дней бесплатно?</p><div className="flex flex-wrap gap-2"><button className="action primary" disabled={busy} onClick={()=>{setConfirm(false);onAction('demo-start');}}>Подтвердить демо</button><button className="action" onClick={()=>setConfirm(false)}>Отмена</button></div></div>:<button className="action primary w-fit" disabled={busy} onClick={()=>setConfirm(true)}>Попробовать подписку</button>}</>}</section>;
+}

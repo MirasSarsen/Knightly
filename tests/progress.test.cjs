@@ -1,0 +1,4 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const {assess,passportSummary}=require('../.test-build/lib/progress.js');
+const fresh=()=>({studentId:'s1',accessHash:'hidden',assessments:[]});
+test('empty passport has no fabricated scores',()=>{const s=passportSummary(fresh());assert(s.ratings.every(x=>x.score===null));assert(s.badges.every(x=>!x.earned));assert(!JSON.stringify(s).includes('hidden'));});
+test('assessment and evidence-based badges',()=>{const p=fresh();assess(p,0,60,'test','2026-01-01');assess(p,0,85,'test','2026-01-02');const s=passportSummary(p);assert.equal(s.ratings[0].score,85);assert(s.badges.find(x=>x.name==='Личный рекорд').earned);assert(s.badges.find(x=>x.name==='Мастерская тактики').earned);assert.throws(()=>assess(p,0,101,'',''));});
