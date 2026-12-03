@@ -106,3 +106,126 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .room-status {display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
 .room-dot {width:9px;height:9px;border-radius:50%;background:#e5b65a;display:inline-block;}
 .room-dot.connected {background:#32d6a1;}
+
+/* Academy: readable controls, responsive navigation and staff workspace. */
+.academy-logo {min-width:0;line-height:1.2;overflow-wrap:normal;}
+.academy-logo > span:last-child {min-width:0;}
+.header-actions {display:flex;gap:8px;flex-shrink:0;}
+.header-menu-toggle,.mobile-nav {display:none;}
+.header-nav a {display:flex;align-items:center;min-height:44px;}
+.header-actions .action {min-height:44px;font-size:14px;}
+.dashboard-shell {grid-template-columns:280px minmax(0,1fr);font-size:17px;line-height:1.5;--muted-foreground:#a8b3c2;}
+.dash-sidebar {padding:26px 20px;}
+.dash-sidebar-head {display:flex;align-items:center;gap:12px;justify-content:space-between;}
+.dashboard-shell .brand {font-size:22px;line-height:1.22;min-width:0;}
+.dashboard-shell .brand span {flex:0 0 42px;width:42px;height:42px;}
+.dashboard-shell .brand strong {font-weight:700;min-width:0;}
+.dash-menu-toggle {display:none;}
+.dashboard-shell .eyebrow,.admin-login .eyebrow {font-size:13px;letter-spacing:.1em;}
+.dash-nav {min-height:48px;font-size:16px;line-height:1.35;padding:12px 14px;gap:12px;color:var(--muted-foreground);white-space:normal;}
+.dash-nav > span:first-child {font-size:20px;min-width:20px;}
+.dash-main {padding:clamp(24px,3vw,44px);}
+.dash-top {margin-bottom:32px;}
+.dash-top h1 {font-size:clamp(34px,4vw,50px);line-height:1.12;}
+.dashboard-shell .panel {padding:24px;border-radius:16px;}
+.dashboard-shell .panel h2 {font-size:22px;line-height:1.3;}
+.dashboard-shell .action,.admin-login .action {min-height:46px;padding:11px 16px;font-size:16px;line-height:1.35;white-space:normal;}
+.dashboard-shell .field,.dashboard-shell select,.admin-login .field {min-height:48px;font-size:17px;padding:12px 14px;max-width:100%;}
+.dashboard-shell .tag {font-size:14px;padding:6px 10px;white-space:normal;}
+.dashboard-shell .text-sm,.admin-login .text-sm {font-size:16px;line-height:1.5;}
+.dashboard-shell .notice,.dashboard-shell .error,.admin-login .notice,.admin-login .error {font-size:16px;}
+.dashboard-shell .metric {min-height:150px;gap:8px;}
+.dashboard-shell .metric strong {font-size:44px;line-height:1.1;font-variant-numeric:tabular-nums;}
+.dashboard-shell .metrics-grid {gap:18px;}
+.dash-overview-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+.dash-overview-grid .list-line {flex-wrap:wrap;overflow-wrap:anywhere;}
+.dash-tools {align-items:stretch;}
+.dash-tools .field {max-width:560px;}
+.dash-field-label {display:block;font-size:16px;font-weight:600;min-width:0;}
+.dash-field-label input[type=checkbox] {width:22px;height:22px;vertical-align:middle;accent-color:var(--primary);}
+.dash-editor {scroll-margin-top:16px;}
+.dashboard-shell .table-wrap {padding:8px 20px 20px;}
+.dashboard-shell .data-table {font-size:16px;line-height:1.45;}
+.dashboard-shell .data-table th,.dashboard-shell .data-table td {padding:16px 12px;vertical-align:top;}
+.dashboard-shell .data-table th {font-weight:650;white-space:normal;}
+.dashboard-shell .data-table .action {min-height:44px;padding:9px 12px;font-size:15px;}
+.dash-row-actions {min-width:126px;}
+.dash-cell-value {white-space:pre-wrap;overflow-wrap:anywhere;}
+.admin-login {font-size:17px;line-height:1.55;--muted-foreground:#a8b3c2;}
+.admin-login-panel {max-width:600px;padding:clamp(20px,4vw,38px);}
+.admin-login-title {font-size:clamp(30px,4vw,42px);line-height:1.2;}
+@media(max-width:1200px) {
+  .dashboard-shell {grid-template-columns:240px minmax(0,1fr);}
+  .dash-sidebar {padding:22px 14px;}
+  .dashboard-shell .brand {font-size:20px;}
+  .dashboard-shell .metrics-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .header-row {flex-wrap:nowrap;}
+  .header-nav.desktop-nav,.header-actions {display:none;}
+  .header-menu-toggle {display:inline-flex;min-height:44px;flex-shrink:0;font-size:15px;}
+  .mobile-nav.is-open {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-block:0 14px;}
+  .mobile-nav a {display:flex;align-items:center;min-height:46px;padding:10px 12px;border:1px solid var(--border);border-radius:9px;font-size:16px;line-height:1.3;background:var(--card);}
+  .mobile-nav .mobile-register {background:var(--primary);color:var(--primary-foreground);font-weight:650;}
+}
+/* Stacked, labelled records instead of tiny horizontally-scrolling tables. */
+@media(max-width:1100px) {
+  .dashboard-shell .table-wrap {padding:0;border:0;background:transparent;overflow:visible;}
+  .dashboard-shell .data-table,.dashboard-shell .data-table tbody {display:block;width:100%;}
+  .dashboard-shell .data-table thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+  .dashboard-shell .data-table tbody {display:grid;gap:14px;}
+  .dashboard-shell .data-table tr {display:block;border:1px solid var(--border);border-radius:14px;background:var(--card);padding:12px 16px;}
+  .dashboard-shell .data-table td {display:grid;grid-template-columns:minmax(0, 38%) minmax(0,1fr);gap:12px;max-width:none;align-items:start;padding:12px 0;border-bottom:1px solid var(--border);}
+  .dashboard-shell .data-table td::before {content:attr(data-label);font-weight:600;color:var(--muted-foreground);overflow-wrap:anywhere;}
+  .dashboard-shell .data-table .dash-cell-actions {display:block;border-bottom:0;}
+  .dashboard-shell .data-table .dash-cell-actions::before {display:block;margin-bottom:10px;}
+  .dashboard-shell .dash-row-actions {min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+  .dashboard-shell .dash-row-actions .action,.dashboard-shell .dash-cell-actions select {width:100%;}
+}
+@media(max-width:760px) {
+  .dashboard-shell {display:block;font-size:16px;}
+  .dash-sidebar {position:static;height:auto;overflow:visible;padding:14px;}
+  .dash-sidebar-head {gap:10px;}
+  .dashboard-shell .brand {font-size:19px;}
+  .dashboard-shell .brand span {flex-basis:36px;width:36px;height:36px;}
+  .dash-menu-toggle {display:inline-flex;flex-shrink:0;}
+  .dash-menu {display:none;}
+  .dash-menu.is-open {display:block;}
+  .dash-sidebar nav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overflow:visible;}
+  .dash-nav {width:100%;padding:10px 8px;gap:8px;}
+  .dash-menu > .eyebrow {margin-top:18px;}
+  .dash-main {padding:22px 14px 44px;}
+  .dash-top {align-items:flex-start;flex-direction:column;gap:10px;margin-bottom:22px;}
+  .dash-top h1 {font-size:34px;}
+  .dashboard-shell .panel {padding:18px;}
+  .dashboard-shell .metric {min-height:136px;}
+  .dashboard-shell .metric strong {font-size:36px;}
+  .dashboard-shell .metrics-grid {gap:10px;}
+  .dash-overview-grid {grid-template-columns:1fr;gap:12px;}
+  .dash-tools {flex-direction:column;gap:10px;}
+  .dash-tools .field,.dash-tools .action {max-width:none;width:100%;}
+  .dash-form-actions > .action {flex:1 1 120px;}
+  .dashboard-shell .table-wrap {padding:0;}
+  .dashboard-shell .data-table td {font-size:16px;}
+  .academy-logo {font-size:17px;}
+  .header-row {padding-block:10px;min-height:64px;}
+  .section-space {padding-block:26px 44px;}
+  .site-header {backdrop-filter:none;}
+  .mobile-nav.is-open {max-height:65dvh;overflow:auto;}
+  .action {min-height:44px;font-size:15px;white-space:normal;}
+  .field,select {font-size:16px;min-height:44px;max-width:100%;}
+  .game-layout {grid-template-columns:minmax(0,1fr);gap:18px;}
+  .game-layout > * {min-width:0;}
+  .game-toolbar > select {width:100%;}
+  .game-switch > a {flex:1 1 140px;text-align:center;}
+  .room-lobby form > input {min-width:0;flex:1 1 100%;}
+  .room-lobby form > button {flex:1 1 100%;}
+  .moves-list .move-item {min-height:44px;font-size:15px;}
+  .promotion .action {padding:8px 10px;}
+}
+@media(max-width:390px) {
+  .dashboard-shell .metrics-grid {grid-template-columns:1fr;}
+  .dashboard-shell .metric {min-height:110px;}
+  .dash-sidebar nav {grid-template-columns:1fr;}
+  .dashboard-shell .data-table td {grid-template-columns:minmax(0,1fr);gap:4px;}
+  .academy-logo {font-size:16px;}
+  .header-menu-toggle {padding-inline:10px;}
+}

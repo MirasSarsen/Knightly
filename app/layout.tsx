@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 
 
 export const metadata: Metadata = {
-  title: "Knightly — Шахматная академия",
+  title: "Шахматная Академия",
   description:
     "Шахматная академия: ученики, расписание, турниры и тренировочные партии.",
   keywords: [
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     "chess platform",
   ],
   openGraph: {
-    title: "Knightly — Шахматная академия",
+    title: "Шахматная Академия",
     description:
       "Управляйте академией, тренируйтесь и разбирайте шахматные позиции.",
     type: "website",

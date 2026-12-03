@@ -15,21 +15,21 @@ export default function Hero() {
         }}
         aria-hidden="true"
       />
-      <Container className="grid items-center gap-12 py-20 lg:grid-cols-2 lg:py-28">
+      <Container className="grid items-center gap-8 py-10 sm:py-16 lg:gap-12 lg:grid-cols-2 lg:py-28">
         <div className="flex flex-col items-start gap-6">
 
-          <span className="eyebrow">CHESS ACADEMY / TRAIN · PLAY · GROW</span>
+          <span className="eyebrow">ШАХМАТНАЯ АКАДЕМИЯ / УЧИСЬ · ИГРАЙ · РАСТИ</span>
           <h1 className="text-balance text-3xl font-semibold leading-tight tracking-tight text-foreground sm:text-4xl lg:text-5xl">
             Рабочее пространство нашей шахматной академии
           </h1>
 
           <p className="max-w-lg text-pretty text-lg leading-relaxed text-muted-foreground">
-            Knightly — платформа, созданная специально для нашей академии:
+            «Шахматная Академия» — платформа, созданная для наших учеников:
             расписание, партии, домашние задания и прогресс учеников —
             всё в одном месте.
           </p>
 
-          <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
             <Button as="a" href="/online-game" variant="primary" size="lg">
               Начать тренировку
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -33,7 +33,7 @@ const features = [
 
 export default function Features() {
   return (
-    <section id="features" className="scroll-mt-16 py-20 lg:py-28">
+    <section id="features" className="scroll-mt-16 py-12 sm:py-20 lg:py-28">
       <Container>
         <div className="flex max-w-2xl flex-col gap-4">
           <Badge>Внутренний инструмент академии</Badge>
@@ -41,12 +41,12 @@ export default function Features() {
             Всё, что нужно для тренировок — в одном месте
           </h2>
           <p className="text-pretty text-lg leading-relaxed text-muted-foreground">
-            От первого урока до турнирного зала — Knightly берёт на себя
+            От первого урока до турнирного зала — платформа «Шахматная Академия» берёт на себя
             организацию, чтобы тренеры могли посвящать время тренировкам.
           </p>
         </div>
 
-        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid sm:mt-14 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {features.map(({ Icon, title, description, href }) => (
             <Card key={title} className="flex flex-col gap-4">
               <span className="flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-muted text-primary">

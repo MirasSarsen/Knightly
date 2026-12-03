@@ -4,9 +4,9 @@ import Button from "@/components/ui/Button";
 
 export default function CTA() {
   return (
-    <section id="pricing" className="scroll-mt-16 py-20 lg:py-28">
+    <section id="pricing" className="scroll-mt-16 py-12 sm:py-20 lg:py-28">
       <Container>
-        <div className="relative overflow-hidden rounded-2xl border border-border bg-card px-8 py-16 text-center">
+        <div className="relative overflow-hidden rounded-2xl border border-border bg-card px-4 py-10 sm:px-8 sm:py-16 text-center">
           <div
             className="pointer-events-none absolute inset-0 opacity-50"
             style={{
