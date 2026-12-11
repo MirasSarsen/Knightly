@@ -13,5 +13,5 @@ export async function changeProgress<T>(fn:(p:Progress)=>T):Promise<T>{
  ready();for(let i=0;i<8;i++){const row=await cloudRead<Progress>(table,'main');const p=row?.state??initialProgress();const result=fn(p);if(row?await cloudCAS(table,'main',row.revision,p):await cloudInsert(table,'main',p))return result;}throw Error('Данные обновляются. Повторите попытку.');
 }
 export async function currentHash(){const code=(await cookies()).get(cookie)?.value;return validAccess(code)?hashAccess(code):null;}
-export async function enterPassport(code:string){(await cookies()).set(cookie,code,{httpOnly:true,sameSite:'strict',secure:process.env.KNIGHTLY_SECURE_COOKIE==='true',path:'/',maxAge:30*86400});}
+export async function enterPassport(code:string){(await cookies()).set(cookie,code,{httpOnly:true,sameSite:'strict',secure:process.env.KNIGHTLY_SECURE_COOKIE==='true'||process.env.VERCEL==='1',path:'/',maxAge:30*86400});}
 export async function leavePassport(){(await cookies()).delete(cookie);}

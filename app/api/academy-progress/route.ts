@@ -17,7 +17,7 @@ export async function GET(req:Request){try{
  const pass=p.passports.find(x=>hash&&x.accessHash===hash), student=db.students.find(s=>s.id===pass?.studentId);
  if(!pass||!student)return response({admin:false,student:null});
  const subscription=studentPayments(paymentState(p),student.id,Date.now());
- return response({admin:false,student:{id:student.id,name:student.name,group:student.group,rating:student.rating},...passportSummary(pass),competitionStats:studentCompetitionStats(p.competitions??[],student.id),subscription:{...subscription,link:paymentLink(process.env.KASPI_PAYMENT_URL),report:subscription.active?demoReport(pass.assessments):null}});
+ return response({admin:false,student:{id:student.id,name:student.name,group:student.group,rating:student.rating,rank:student.rank,pendingVerification:student.pendingVerification},...passportSummary(pass),competitionStats:studentCompetitionStats(p.competitions??[],student.id),subscription:{...subscription,link:paymentLink(process.env.KASPI_PAYMENT_URL),report:subscription.active?demoReport(pass.assessments):null}});
  }catch(e){console.error('Progress read failed',e);return response({error:'Не удалось загрузить данные. Проверьте миграцию Supabase.'},503);}}
 export async function POST(req:Request){if(!sameOrigin(req))return response({error:'Недопустимый источник'},403);try{
  const raw=await req.text();if(raw.length>12000)return response({error:'Слишком большой запрос'},413);const b=JSON.parse(raw);

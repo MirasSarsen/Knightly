@@ -4,7 +4,7 @@ import {chessRanks} from './registration';
 export function enrollApplication(db:Academy,id:string):Student{
  const a=db.applications.find(x=>x.id===id);if(!a)throw Error('Заявка не найдена');
  if(a.status==='declined')throw Error('Сначала измените статус отклонённой заявки');
- if(a.studentId){const existing=db.students.find(s=>s.id===a.studentId);if(!existing)throw Error('Связанный профиль удалён. Обратитесь к администратору.');return existing;}
+ if(a.studentId){const existing=db.students.find(s=>s.id===a.studentId);if(!existing)throw Error('Связанный профиль удалён. Обратитесь к администратору.');a.status='accepted';if(a.selfRegistered)existing.pendingVerification=false;return existing;}
  if(db.students.length>=5000)throw Error('Достигнут лимит учеников');
  const name=a.fullName.trim();if(!name||name.length>120)throw Error('Проверьте имя в заявке');
  // Avoid automatically creating a second profile for the same name. An admin can use the existing entry.
