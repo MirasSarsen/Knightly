@@ -1,3 +1,4 @@
+import type {Invitation} from './friendly-invitations';
 import type {Academy,Student} from './academy';
 import {passportSummary,type Progress} from './progress';
 import {paidUntil,paymentState} from './manual-payments';
@@ -7,7 +8,7 @@ export type Phrase=typeof phrases[number];
 export const reportReasons=['Нежелательные сообщения','Спам или повторные приглашения','Другое нарушение правил общения'] as const;
 export type Message={id:string;from:string;to:string;phrase:Phrase;at:number;read:boolean};
 export type Report={id:string;from:string;against:string;reason:string;at:number;evidence:Message;resolved:boolean};
-export type Social={messages:Message[];blocks:{from:string;to:string}[];reports:Report[];suspended:string[]};
+export type Social={messages:Message[];blocks:{from:string;to:string}[];reports:Report[];suspended:string[];invitations?:Invitation[]};
 export const initialSocial=():Social=>({messages:[],blocks:[],reports:[],suspended:[]});
 export function member(db:Academy,p:Progress,id:string,now:number){return db.students.find(s=>s.id===id&&!s.pendingVerification&&p.passports.some(x=>x.studentId===id)&&paidUntil(paymentState(p),id,now)!==null);}
 export function shortName(s:Student){const parts=s.name.trim().split(/\s+/);return [parts[0],parts[1]?parts[1][0]+'.':''].filter(Boolean).join(' ');}
