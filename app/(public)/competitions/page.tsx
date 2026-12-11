@@ -1,5 +1,4 @@
 import CompetitionClient from '@/components/progress/CompetitionClient';
-import {premiumAccess} from '@/lib/premium-access';
-import PremiumGate from '@/components/payments/PremiumGate';
+import {membershipPage} from '@/components/payments/MembershipPage';
 export const dynamic='force-dynamic';
-export default async function Page(){const status=await premiumAccess();return status.allowed?<CompetitionClient/>:<PremiumGate status={status} title="Внутренние соревнования"/>;}
+export default async function Page(){return membershipPage('Внутренние соревнования',()=><CompetitionClient/>);}

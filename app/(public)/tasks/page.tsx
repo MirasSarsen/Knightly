@@ -1,5 +1,4 @@
 import PublicDirectory from '@/components/academy/PublicDirectory';
-import {premiumAccess} from '@/lib/premium-access';
-import PremiumGate from '@/components/payments/PremiumGate';
+import {membershipPage} from '@/components/payments/MembershipPage';
 export const dynamic='force-dynamic';
-export default async function Page(){const status=await premiumAccess();return status.allowed?<PublicDirectory collection="tasks"/>:<PremiumGate status={status} title="Тренироваться"/>;}
+export default async function Page(){return membershipPage('Тренироваться',()=><PublicDirectory collection="tasks"/>);}

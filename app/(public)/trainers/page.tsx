@@ -1,3 +1,4 @@
 import PublicDirectory from '@/components/academy/PublicDirectory';
+import {membershipPage} from '@/components/payments/MembershipPage';
 export const dynamic='force-dynamic';
-export default function Page(){return <PublicDirectory collection="trainers"/>;}
+export default async function Page(){return membershipPage('Тренеры академии',()=><PublicDirectory collection="trainers"/>);}

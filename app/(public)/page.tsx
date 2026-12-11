@@ -1,6 +1,11 @@
 import Link from 'next/link';
 import {mainNavigation} from '@/lib/main-navigation';
-export default function HomePage(){return <div className="shell section-space academy-home">
- <div className="academy-welcome"><h1>Шахматная академия</h1><p>Добро пожаловать! Выберите, что хотите сделать.</p><div className="academy-home-actions"><Link className="action primary" href="/register">Регистрация шахматиста</Link><Link className="action" href="/login">Войти</Link><Link className="action" href="/passport">Мой паспорт</Link></div></div>
- <h2 id="main-menu-heading">Главное меню</h2><nav aria-labelledby="main-menu-heading" className="academy-main-menu">{mainNavigation.map(item=><Link key={item.href} href={item.href} className="academy-menu-card"><span className="academy-menu-icon" aria-hidden="true">{item.icon}</span><span><strong>{item.title}</strong><small>{item.description}</small></span><span aria-hidden="true" className="academy-menu-arrow">›</span></Link>)}</nav>
- </div>}
+import {premiumAccess} from '@/lib/premium-access';
+import MembershipContent from '@/components/payments/MembershipContent';
+export const dynamic='force-dynamic';
+export default async function HomePage(){
+ const status=await premiumAccess();
+ if(!status.allowed)return <div className="shell section-space academy-home"><div className="academy-welcome grid gap-4"><h1>Шахматная академия</h1><p>Добро пожаловать! Все разделы академии доступны после подтверждения оплаты и входа.</p>{status.unavailable?<p role="status">Проверка доступа временно недоступна.</p>:status.price!==null?<strong className="text-3xl">{status.price.toLocaleString('ru-RU')} ₸ / 30 дней</strong>:null}<div className="academy-home-actions">{status.role==='student'?<Link className="action primary" href="/passport#subscription" prefetch={false}>Оплата доступа</Link>:<><Link className="action primary" href="/register">Регистрация и оплата</Link><Link className="action" href="/login">Войти</Link></>}</div><p className="muted">Подписка открывает шахматный паспорт, все режимы игры, лигу, турниры и тренировки.</p></div></div>;
+ const profile=status.role==='student'?{href:'/passport',label:'Мой паспорт'}:status.role==='coach'?{href:'/coach',label:'Кабинет тренера'}:{href:'/dashboard',label:'Админка'};
+ return <MembershipContent initialStatus={status} title="Шахматная академия"><div className="shell section-space academy-home"><div className="academy-welcome"><h1>Шахматная академия</h1><p>Добро пожаловать! Выберите, что хотите сделать.</p><div className="academy-home-actions"><Link className="action primary" href={profile.href} prefetch={false}>{profile.label}</Link></div></div><h2 id="main-menu-heading">Главное меню</h2><nav aria-labelledby="main-menu-heading" className="academy-main-menu">{mainNavigation.map(item=><Link key={item.href} href={item.href} prefetch={false} className="academy-menu-card"><span className="academy-menu-icon" aria-hidden="true">{item.icon}</span><span><strong>{item.title}</strong><small>{item.description}</small></span><span aria-hidden="true" className="academy-menu-arrow">›</span></Link>)}</nav></div></MembershipContent>;
+}
