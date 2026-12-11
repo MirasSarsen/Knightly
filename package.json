@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsc lib/chess.ts lib/board-pointer.ts lib/online-room.ts lib/online-store.ts lib/room-realtime.ts lib/store.ts lib/lesson-store.ts lib/live-lesson.ts lib/progress.ts lib/competition.ts lib/demo-plan.ts --target es2022 --module commonjs --strict --skipLibCheck --resolveJsonModule --esModuleInterop --rootDir . --outDir .test-build && node --test tests/*.test.cjs",
+    "test": "tsc lib/enrollment.ts lib/chess.ts lib/board-pointer.ts lib/online-room.ts lib/online-store.ts lib/room-realtime.ts lib/store.ts lib/lesson-store.ts lib/live-lesson.ts lib/progress.ts lib/competition.ts lib/demo-plan.ts --target es2022 --module commonjs --strict --skipLibCheck --resolveJsonModule --esModuleInterop --rootDir . --outDir .test-build && node --test tests/*.test.cjs",
     "typecheck": "tsc --noEmit",
     "dev:lan": "next dev --hostname 0.0.0.0"
   },
