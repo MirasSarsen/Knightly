@@ -1,5 +1,5 @@
 import type {Progress} from './progress';
-export const defaultPrice=1990;
+export const defaultPrice=5000;
 export const subscriptionDays=30;
 const day=86400000;
 export type PaymentStatus='awaiting'|'review'|'approved'|'rejected'|'cancelled';
