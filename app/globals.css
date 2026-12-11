@@ -239,3 +239,34 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .academy-access-role strong { display: block; font-size: 18px; }
 .academy-access-icon { display: grid; place-items: center; color: var(--primary); font-size: 30px; }
 @media(max-width: 390px) { .academy-access-role { padding: 12px; grid-template-columns: 32px minmax(0,1fr) 14px; gap: 8px; } .academy-access-role strong { font-size: 17px; } }
+
+/* Academy: large, readable controls for parents and grandparents. */
+.academy-home {max-width:960px;}
+.academy-welcome {margin-bottom:30px;}
+.academy-welcome h1 {font-size:clamp(30px,5vw,48px);font-weight:750;line-height:1.2;}
+.academy-welcome p {font-size:20px;color:#c2ccd7;margin-top:12px;}
+.academy-home h2 {font-size:26px;font-weight:700;margin:24px 0 14px;}
+.academy-home-actions {display:flex;flex-wrap:wrap;gap:12px;margin-top:22px;}
+.academy-home-actions .action,.academy-large-action,.academy-header-actions .action {font-size:18px;min-height:52px;white-space:normal;}
+.academy-main-menu {display:grid;gap:14px;}
+.academy-menu-card {display:grid;grid-template-columns:64px minmax(0,1fr) 22px;align-items:center;gap:18px;padding:20px;border:1px solid #344351;background:#15212c;border-radius:16px;min-height:100px;color:var(--foreground);}
+.academy-menu-card:hover {border-color:var(--primary);background:#18332d;}
+.academy-menu-card strong {display:block;font-size:clamp(22px,3vw,28px);line-height:1.25;}
+.academy-menu-card small {display:block;font-size:18px;line-height:1.4;color:#c1ccd7;margin-top:5px;}
+.academy-menu-icon {display:grid;place-items:center;background:#213b35;border-radius:12px;color:#77e4ba;font-size:39px;width:64px;height:64px;}
+.academy-menu-arrow {font-size:32px;color:#b5c2ce;}
+.academy-header-actions {display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;}
+.academy-header-menu {padding-bottom:16px;max-height:72dvh;overflow:auto;}
+.academy-header-menu .academy-menu-card {min-height:72px;padding:12px;}
+.academy-header-menu .academy-menu-icon {width:48px;height:48px;font-size:32px;}
+.academy-access-role {min-height:88px;}.academy-access-role strong {font-size:22px;}
+.registration-panel {display:grid;gap:18px;max-width:620px;font-size:18px;line-height:1.5;}
+.registration-panel h1 {font-size:30px;font-weight:750;line-height:1.2;}
+.registration-panel p {color:#c1ccd7;}
+.registration-form {display:grid;gap:18px;}
+.registration-form label {display:grid;gap:7px;font-weight:600;}
+.registration-form .field {min-height:54px;font-size:18px;}
+.registration-panel .action {min-height:54px;font-size:18px;white-space:normal;}
+.registration-price {display:grid;gap:6px;}.registration-price span{font-size:28px;font-weight:750;color:var(--primary);}
+.registration-form .registration-consent {display:grid;grid-template-columns:26px minmax(0,1fr);align-items:start;gap:10px;font-size:16px;font-weight:400;}.registration-consent input{width:22px;height:22px;margin-top:3px;accent-color:var(--primary);}
+@media(max-width:600px){.academy-simple-header .header-row{flex-wrap:wrap;}.academy-header-actions{width:100%;justify-content:stretch;}.academy-header-actions .action{flex:1 1 auto;min-height:48px;font-size:16px;}.academy-home-actions .action{flex:1 1 100%;}.academy-menu-card{grid-template-columns:48px minmax(0,1fr) 16px;gap:12px;padding:14px;min-height:92px;}.academy-menu-icon{width:48px;height:48px;font-size:32px;}.academy-menu-card small{font-size:16px;}.academy-header-menu .academy-menu-card strong{font-size:22px;}}

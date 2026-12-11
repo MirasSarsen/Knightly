@@ -2,19 +2,10 @@
 import {useState} from 'react';
 import Link from 'next/link';
 import Logo from './Logo';
-const nav=[['/students','Ученики'],['/trainers','Тренеры'],['/schedule','Расписание'],['/tournaments','Турниры'],['/tasks','Задания'],['/online-game','Играть'],['/passport','Мой паспорт'],['/competitions','Лига академии']];
+import {mainNavigation} from '@/lib/main-navigation';
 export default function Header(){
-  const [open,setOpen]=useState(false);
-  return <header className="site-header">
-    <div className="shell header-row">
-      <Logo/>
-      <nav aria-label="Основная навигация" className="header-nav desktop-nav">{nav.map(([href,label])=><Link key={href} href={href}>{label}</Link>)}</nav>
-      <div className="header-actions"><Link href="/login" className="action">Войти</Link><Link href="/register" className="action primary">Записаться</Link></div>
-      <button type="button" className="action header-menu-toggle" aria-expanded={open} aria-controls="mobile-navigation" onClick={()=>setOpen(v=>!v)}>{open?'Закрыть':'☰ Меню'}</button>
-    </div>
-    <nav id="mobile-navigation" aria-label="Мобильная навигация" className={`shell mobile-nav ${open?'is-open':''}`}>
-      {nav.map(([href,label])=><Link key={href} href={href} onClick={()=>setOpen(false)}>{label}</Link>)}
-      <Link href="/login" onClick={()=>setOpen(false)}>Вход в академию</Link><Link href="/register" className="mobile-register" onClick={()=>setOpen(false)}>Записаться</Link>
-    </nav>
-  </header>;
+ const [open,setOpen]=useState(false);
+ return <header className="site-header academy-simple-header"><div className="shell header-row"><Logo/><div className="academy-header-actions"><Link href="/login" className="action">Войти</Link><Link href="/register" className="action primary academy-header-register">Регистрация</Link><button type="button" className="action" aria-expanded={open} aria-controls="academy-menu" onClick={()=>setOpen(v=>!v)}>{open?'Закрыть':'☰ Меню'}</button></div></div>
+ {open&&<nav id="academy-menu" aria-label="Основное меню" className="shell academy-main-menu academy-header-menu">{mainNavigation.map(item=><Link key={item.href} href={item.href} onClick={()=>setOpen(false)} className="academy-menu-card"><span className="academy-menu-icon" aria-hidden="true">{item.icon}</span><span><strong>{item.title}</strong></span><span aria-hidden="true">›</span></Link>)}<Link className="action" href="/passport" onClick={()=>setOpen(false)}>Мой паспорт</Link><Link className="action" href="/register" onClick={()=>setOpen(false)}>Регистрация шахматиста</Link></nav>}
+ </header>;
 }
