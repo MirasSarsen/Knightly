@@ -1,0 +1,7 @@
+import {isAdmin,sameOrigin} from '@/lib/auth';
+import {readSocial,changeSocial} from '@/lib/league-store';
+import {readAcademy} from '@/lib/store';
+export const dynamic='force-dynamic';export const runtime='nodejs';
+const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store'}});
+export async function GET(){if(!await isAdmin())return reply({error:'Доступ запрещён'},403);try{const [s,db]=await Promise.all([readSocial(),readAcademy()]);const name=(id:string)=>db.students.find(x=>x.id===id)?.name??'Удалённый профиль';return reply({reports:s.reports.slice().reverse().map(r=>({...r,fromName:name(r.from),againstName:name(r.against),suspended:s.suspended.includes(r.against)}))});}catch{return reply({error:'Не удалось загрузить жалобы'},503);}}
+export async function POST(req:Request){if(!sameOrigin(req)||!await isAdmin())return reply({error:'Доступ запрещён'},403);try{const raw=await req.text();if(raw.length>2048)return reply({error:'Слишком большой запрос'},413);const b=JSON.parse(raw);await changeSocial(s=>{const r=s.reports.find(x=>x.id===b?.id);if(!r)throw Error('Жалоба не найдена');if(b.action==='resolve')r.resolved=true;else if(b.action==='suspend'){if(!s.suspended.includes(r.against))s.suspended.push(r.against);r.resolved=true;}else if(b.action==='restore')s.suspended=s.suspended.filter(x=>x!==r.against);else throw Error('Неизвестное действие');});return reply({ok:true});}catch(e){return reply({error:e instanceof Error?e.message:'Не удалось выполнить действие'},400);}}
