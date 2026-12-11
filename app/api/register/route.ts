@@ -16,6 +16,6 @@ export async function POST(req:Request){
   const photo=await cleanPhoto(body.photo),code=newAccess();
   await createStudent(body,randomUUID(),hashAccess(code),photo);
   await enterPassport(code);
-  return reply({code},201);
+  return reply({code,paymentRequired:true},201);
  }catch(e){return reply({error:e instanceof Error?e.message:'Не удалось создать паспорт'},400);}
 }

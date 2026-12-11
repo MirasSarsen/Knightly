@@ -3,7 +3,7 @@ import Logo from '@/components/layout/Logo';
 
 const roles = [
   { href: '/passport', icon: '♙', title: 'Войти как ученик', description: 'Шахматный паспорт, оценки тренера, награды и подписка.' },
-  { href: '/dashboard', icon: '♔', title: 'Войти как тренер', description: 'Вход для сотрудников академии. Пока используется пароль администратора.' },
+  { href: '/coach', icon: '♔', title: 'Войти как тренер', description: 'Личный кабинет тренера и закреплённые ученики.' },
 ];
 
 export default function LoginPage() {
@@ -24,8 +24,8 @@ export default function LoginPage() {
             </Link>
           ))}
         </div>
-        <p className="muted mt-5">Для входа ученика нужен персональный код, выданный тренером. Если кода нет, обратитесь в академию.</p>
-        <Link href="/register" className="action primary mt-4 w-full academy-large-action">Зарегистрироваться</Link><Link href="/" className="action mt-3 w-full academy-large-action">На главную</Link>
+        <p className="muted mt-5">Для входа ученика нужны личный код и действующая подписка. Если оплата ещё не подтверждена, откроется только страница оплаты. Если кода нет, зарегистрируйтесь или обратитесь в академию.</p>
+        <Link href="/register" className="action primary mt-4 w-full academy-large-action">Зарегистрироваться</Link><Link href="/" className="action mt-3 w-full academy-large-action">На главную</Link><Link href="/dashboard" className="block muted mt-5 text-sm text-center">Вход администратора</Link>
       </section>
     </main>
   );

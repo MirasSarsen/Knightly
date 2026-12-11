@@ -1,3 +1,4 @@
+import {premiumDenial} from '@/lib/premium-access';
 import { randomUUID } from 'node:crypto';
 import { isAdmin, sameOrigin } from '@/lib/auth';
 import { LessonError, newLesson, connectLesson, getLesson, launchLessonRound, finishLessonRound, answerLesson } from '@/lib/lesson-store';
@@ -14,7 +15,7 @@ function text(value: unknown): string { if (typeof value !== 'string') throw new
 export async function GET(req: Request) {
   try {
     const query = new URL(req.url).searchParams;
-    const coach = query.get('role') === 'coach'; if (coach) await requireCoach();
+    const coach = query.get('role') === 'coach'; if (coach) await requireCoach(); else {const denied=await premiumDenial();if(denied)return denied;}
     return reply({ lesson: await getLesson(query.get('code'), coach, req.headers.get('x-lesson-token')) });
   } catch (e) { return fail(e); }
 }
@@ -26,6 +27,7 @@ export async function POST(req: Request) {
     let b: Record<string, unknown>;
     try { b = JSON.parse(raw); if (!b || typeof b !== 'object' || Array.isArray(b)) throw Error(); }
     catch { throw new LessonError('Некорректный JSON'); }
+    if(b.action==='join'||b.action==='answer'){const denied=await premiumDenial();if(denied)return denied;}
     switch (b.action) {
       case 'create': await requireCoach(); return reply({ lesson: await newLesson(text(b.title)) }, 201);
       case 'join': return reply(await connectLesson(b.code, text(b.name)), 201);
