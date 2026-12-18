@@ -1,4 +1,5 @@
 "use client";
+import { tier, levels } from "@/lib/training";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import ChessBoard, { labels } from "@/components/chess/ChessBoard";
@@ -15,7 +16,11 @@ import type { WorkoutData } from "@/lib/workouts";
 import "./workouts.css";
 
 type Task = WorkoutData["practice"][number];
-type Answer = { record: Task["record"]; correct: boolean };
+type Answer = {
+  stats: WorkoutData["stats"];
+  record: Task["record"];
+  correct: boolean;
+};
 const code = (m: Move) => square(m.from) + square(m.to) + (m.promotion || "");
 const date = (d: string) => d.split("-").reverse().join(".");
 const side = (fen: string) => (fromFEN(fen).turn === "w" ? "белых" : "чёрных");
@@ -103,15 +108,38 @@ function Board({
 
 function Practice({
   tasks,
+  stats,
   update,
 }: {
   tasks: Task[];
-  update: (id: string, record: Task["record"]) => void;
+  stats: WorkoutData["stats"];
+  update: (
+    id: string,
+    record: Task["record"],
+    stats: WorkoutData["stats"],
+  ) => void;
 }) {
   const [current, open] = useState(""),
     [busy, wait] = useState(false),
     [message, say] = useState(""),
     [replay, setReplay] = useState(false);
+  const [level, setLevel] = useState(""),
+    [filter, setFilter] = useState(""),
+    [limit, more] = useState(8),
+    [topic, setTopic] = useState("");
+  const daily = tasks.find((t) => t.id.startsWith("daily-"));
+  const bank = tasks.filter((t) => !t.homework && t !== daily);
+  const filtered = bank.filter(
+    (t) =>
+      (!level || tier(t.id) === Number(level)) &&
+      (!topic ||
+        t.id.startsWith(topic) ||
+        (topic === "mate-" &&
+          ["rook", "fool", "guard", "promotion"].includes(t.id)) ||
+        (topic === "queen-" && ["knight", "bishop"].includes(t.id)) ||
+        (topic === "opening" && t.id === "castle")) &&
+      (!filter || Boolean(t.record.solved) === (filter === "done")),
+  );
   const task = tasks.find((t) => t.id === current);
   function pick(id: string) {
     say("");
@@ -130,7 +158,7 @@ function Practice({
         step: t.record.step,
         move: code(m),
       });
-      update(t.id, a.record);
+      update(t.id, a.record, a.stats);
       say(
         !a.correct
           ? "Ход " +
@@ -150,7 +178,9 @@ function Practice({
   }
   if (task) {
     const r = task.record,
-      next = tasks.find((t) => !t.record.solved);
+      next = (task.homework ? tasks.filter((t) => t.homework) : filtered).find(
+        (t) => !t.record.solved,
+      );
     return (
       <>
         <button
@@ -178,7 +208,9 @@ function Practice({
             </div>
             {!!r.solved ? (
               <>
-                <h2 className="text-primary">✓ Задание выполнено</h2>
+                <h2 className="text-primary">
+                  ✓ Задание выполнено · +{task.xp} XP
+                </h2>
                 <p>
                   Результат сохранён. Ходов с ошибкой —{" "}
                   {r.attempts - 1 - r.step / 2}.
@@ -230,18 +262,130 @@ function Practice({
           Обновить список
         </button>
       </div>
-      <div className="panel work-progress">
-        <strong>
-          Решено {solved} из {tasks.length}
-        </strong>
-        <progress aria-label="Решено" value={solved} max={tasks.length || 1} />
+
+      <div className="training-summary panel">
+        <div>
+          <strong>
+            Уровень {1 + Math.floor(stats.xp / 100)} · {stats.xp} XP
+          </strong>
+          <progress
+            value={stats.xp % 100}
+            max={100}
+            aria-label="Опыт на уровне"
+          />
+          До следующего уровня ещё {100 - (stats.xp % 100)} XP
+        </div>
+        <div>
+          <strong>Серия дней · {stats.streak}</strong>
+          {stats.active
+            ? "Сегодня уже тренировались"
+            : "Решите сегодня одну задачу"}
+        </div>
+        <div>
+          <strong>
+            Решено {solved} из {tasks.length}
+          </strong>
+          Задания в текущем списке
+        </div>
       </div>
+      {daily && (
+        <section className="training-day">
+          <div>
+            <b>ЗАДАЧА ДНЯ · +30 XP</b>
+            <h2>{daily.title}</h2>
+            <p>{daily.prompt}</p>
+            <small>Новая позиция в 00:00 по Павлодару</small>
+          </div>
+          <button className="action" onClick={() => pick(daily.id)}>
+            {daily.record.solved
+              ? "✓ Решено · Итог"
+              : daily.record.attempts
+                ? "Продолжить задачу дня"
+                : "Решить задачу дня"}
+          </button>
+        </section>
+      )}
       {[true, false].map((homework) => {
-        const list = tasks.filter((t) => t.homework === homework);
+        const list = homework
+          ? tasks.filter((t) => t.homework)
+          : filtered.slice(0, limit);
         return (
           <section key={String(homework)}>
             <h2>{homework ? "От тренера" : "Самостоятельная тренировка"}</h2>
-            {!list.length && (
+            {!homework && (
+              <>
+                <div className="training-filter">
+                  <label>
+                    Сложность и разряд
+                    <select
+                      className="field"
+                      value={level}
+                      onChange={(e) => {
+                        setLevel(e.target.value);
+                        more(8);
+                      }}
+                    >
+                      <option value="">Все уровни</option>
+                      {levels.map((l, i) => (
+                        <option key={l} value={i}>
+                          {l}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Тема
+                    <select
+                      className="field"
+                      value={topic}
+                      onChange={(e) => {
+                        setTopic(e.target.value);
+                        more(8);
+                      }}
+                    >
+                      <option value="">Все темы</option>
+                      <option value="queen-">Взятие ферзя</option>
+                      <option value="mate-">Мат в один ход</option>
+                      <option value="fork-">Вилка конём</option>
+                      <option value="two-">Мат в два хода</option>
+                      <option value="opening">Дебют и рокировка</option>
+                    </select>
+                  </label>
+                  <label>
+                    Статус
+                    <select
+                      className="field"
+                      value={filter}
+                      onChange={(e) => {
+                        setFilter(e.target.value);
+                        more(8);
+                      }}
+                    >
+                      <option value="">Все задачи</option>
+                      <option value="todo">Осталось решить</option>
+                      <option value="done">Решённые</option>
+                    </select>
+                  </label>
+                </div>
+                <p className="muted">
+                  Подходит {filtered.length} из {bank.length} · Разряды указаны
+                  ориентировочно.
+                </p>
+                {!list.length && (
+                  <button
+                    className="action"
+                    onClick={() => {
+                      setLevel("");
+                      setFilter("");
+                      setTopic("");
+                    }}
+                  >
+                    Сбросить фильтры
+                  </button>
+                )}
+              </>
+            )}
+            {homework && !list.length && (
               <p className="muted">
                 Новых заданий от тренера пока нет. Выберите задачу ниже.
               </p>
@@ -262,6 +406,9 @@ function Practice({
                     </span>
                   </div>
                   <h3>{t.title}</h3>
+                  <small>
+                    {!homework && levels[tier(t.id)] + " · "}+{t.xp} XP
+                  </small>
                   <p>{t.prompt}</p>
                   <button
                     className={
@@ -278,6 +425,11 @@ function Practice({
                 </article>
               ))}
             </div>
+            {!homework && limit < filtered.length && (
+              <button className="action mt-4" onClick={() => more(limit + 8)}>
+                Показать ещё
+              </button>
+            )}
           </section>
         );
       })}
@@ -376,10 +528,16 @@ function Assign({
               );
             }}
           >
-            {presets.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.title}
-              </option>
+            {levels.map((l, i) => (
+              <optgroup label={l} key={l}>
+                {presets
+                  .filter((p) => tier(p.id) === i)
+                  .map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.title}
+                    </option>
+                  ))}
+              </optgroup>
             ))}
             <option value="custom">Своя позиция и решение</option>
           </select>
@@ -617,9 +775,11 @@ export default function Workouts({ admin = false }: { admin?: boolean }) {
       ) : data.role === "student" ? (
         <Practice
           tasks={data.practice}
-          update={(id, record) =>
+          stats={data.stats}
+          update={(id, record, stats) =>
             update({
               ...data,
+              stats,
               practice: data.practice.map((t) =>
                 t.id === id ? { ...t, record } : t,
               ),
