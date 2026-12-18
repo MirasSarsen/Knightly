@@ -31,8 +31,8 @@ test("every preset is solvable and can be assigned", () => {
     "e1g1",
     "e2e4 g1f3 f1c4",
   ];
-  assert.equal(w.library.length, answers.length);
-  for (const [n, t] of w.library.entries()) {
+  assert.equal(w.library.length, 120);
+  for (const [n, t] of w.library.slice(0, 8).entries()) {
     const book = blank();
     w.assign(book, admin, { ...data, preset: t.id }, "id");
     let record;
@@ -120,4 +120,42 @@ test("reject impossible goals, illegal lines, bad dates and positions", () => {
       ),
     );
   }
+});
+test("all new positions can be assigned and solved", () => {
+  const bank = require("../lib/training-puzzles.json");
+  assert.equal(new Set(w.library.map((t) => t.fen)).size, 120);
+  for (const [i, x] of bank.entries()) {
+    const t = w.library[i + 8],
+      book = blank();
+    w.assign(book, admin, { ...data, preset: t.id }, "task");
+    for (let n = 0; n < x.line.length; n += 2) {
+      const a = w.attempt(book, student("a"), "task", x.line[n], n, 10);
+      assert.ok(a.correct, t.id);
+      if (n === x.line.length - 1) {
+        assert.ok(a.record.solved);
+        if (x.kind === "two")
+          assert.equal(c.status(c.fromFEN(a.record.fen)), "checkmate");
+      }
+    }
+  }
+});
+test("daily rollover, consecutive days, duplicate, gap and privacy", () => {
+  const b = blank(),
+    u = student("a"),
+    now = Date.parse("2026-12-18T19:00Z");
+  const d = w.daily(now);
+  assert.equal(d.id, "daily-2026-12-19");
+  assert.throws(() => w.attempt(b, u, d.id, "", 0, now - 1));
+  w.attempt(b, u, "rook", "a1a8", 0, now - 1);
+  const t = w.library.find((t) => t.fen === d.fen);
+  const moves =
+    require("../lib/training-puzzles.json").find((x) => x.fen === t.fen)
+      ?.line ?? t.line;
+  for (let n = 0; n < moves.length; n += 2)
+    w.attempt(b, u, d.id, moves[n], n, now);
+  w.attempt(b, u, d.id, moves[0], 0, now);
+  assert.deepEqual(w.stats(b, u, now), { xp: 40, active: true, streak: 2 });
+  assert.equal(w.stats(b, u, now + 2 * 86400000).streak, 0);
+  assert.equal(w.stats(b, student("b"), now).xp, 0);
+  assert.ok(w.view(b, u, now).practice.every((t) => !("line" in t)));
 });

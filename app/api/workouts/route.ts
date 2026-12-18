@@ -10,6 +10,7 @@ import {
   archive,
   assign,
   attempt,
+  stats,
   view,
   type Book,
   type User,
@@ -90,9 +91,10 @@ export async function POST(req: Request) {
     for (let i = 0; i < 8; i++) {
       const row = await cloudRead<Book>(table, key),
         book: Book = row?.state ?? { tasks: [], results: [] };
+      const now = Date.now();
       let result;
       if (b.action === "move")
-        result = attempt(book, u, b.id, b.move, b.step, Date.now());
+        result = attempt(book, u, b.id, b.move, b.step, now);
       else if (b.action === "assign") assign(book, u, b, id);
       else archive(book, u, b.id, b.archived);
       if (
@@ -100,7 +102,9 @@ export async function POST(req: Request) {
           ? await cloudCAS(table, key, row.revision, book)
           : await cloudInsert(table, key, book)
       )
-        return reply(result ?? view(book, u));
+        return reply(
+          result ? { ...result, stats: stats(book, u, now) } : view(book, u),
+        );
     }
     return reply({ error: "Задание обновляется. Повторите попытку." }, 409);
   } catch (e) {

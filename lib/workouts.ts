@@ -92,6 +92,65 @@ export const library: Puzzle[] = [
     hint: "Порядок белых ходов — e4, затем конь f3 и слон c4.",
   },
 ];
+import bank from "./training-puzzles.json";
+import { tier } from "./training";
+const themes: Record<string, [string, string]> = {
+  queen: ["Заберите ферзя", "Сыграйте ход, который берёт ферзя соперника."],
+  mate: ["Мат в один ход", "Поставьте мат одним ходом."],
+  fork: [
+    "Вилка конём",
+    "Дайте шах конём и после ответа короля заберите этим конём ферзя.",
+  ],
+  two: [
+    "Мат в два хода",
+    "Дайте шах с единственным ответом. Следующим ходом поставьте мат.",
+  ],
+};
+const counts = new Map<string, number>();
+for (const { kind, fen, line } of bank) {
+  const n = (counts.get(kind) ?? 0) + 1;
+  counts.set(kind, n);
+  const [title, prompt] = themes[kind];
+  const goal = kind === "queen" || kind === "mate" ? kind : "line";
+  library.push({
+    id: kind + "-" + n,
+    title: title + " · " + n,
+    prompt,
+    fen,
+    goal,
+    line: goal === "line" ? line : undefined,
+    hint: "Начните с фигуры на " + line[0].slice(0, 2) + ".",
+  });
+}
+const day = (ms: number) => Math.floor((ms + 18000000) / 86400000);
+export function daily(now: number) {
+  const d = day(now);
+  return {
+    ...library[(((d * 37) % library.length) + library.length) % library.length],
+    id: "daily-" + new Date(d * 86400000).toISOString().slice(0, 10),
+  };
+}
+const points = (id: string) =>
+  id.startsWith("daily-")
+    ? 30
+    : library.some((p) => p.id === id)
+      ? 10 + 5 * tier(id)
+      : 15;
+export function stats(book: Book, u: User, now: number) {
+  const days = new Set<number>(),
+    seen = new Set<string>();
+  let xp = 0,
+    streak = 0;
+  for (const r of book.results) {
+    if (r.student !== u.id || !r.record.solved || seen.has(r.id)) continue;
+    seen.add(r.id);
+    xp += points(r.id);
+    days.add(day(r.record.solved));
+  }
+  const today = day(now);
+  for (let d = days.has(today) ? today : today - 1; days.has(d); d--) streak++;
+  return { xp, streak, active: days.has(today) };
+}
 type Assignment = Puzzle & {
   owner: string;
   due: string;
@@ -242,11 +301,12 @@ export function attempt(
 ) {
   ensure(u.role === "student", "Нужен вход ученика");
   const puzzle =
+    (id === daily(now).id ? daily(now) : undefined) ??
     library.find((t) => t.id === id) ??
     book.tasks.find(
       (t) => t.id === id && !t.archived && t.audience.includes(u.id),
     );
-  ensure(puzzle, "Задание недоступно");
+  ensure(puzzle, "Задание недоступно. Обновите список заданий.");
   const entry = book.results.find((r) => r.id === id && r.student === u.id);
   const record = entry?.record ?? blank(puzzle);
   if (record.solved) return { correct: true, record };
@@ -281,7 +341,7 @@ const publicPuzzle = (p: Puzzle) => ({
   fen: p.fen,
   hint: p.hint,
 });
-export function view(book: Book, u: User) {
+export function view(book: Book, u: User, now = Date.now()) {
   const student = u.role === "student";
   const own = new Map(
     book.results.filter((r) => r.student === u.id).map((r) => [r.id, r.record]),
@@ -290,8 +350,9 @@ export function view(book: Book, u: User) {
     student ? !t.archived && t.audience.includes(u.id) : manages(u, t),
   );
   const practice = student
-    ? [...tasks, ...library].map((p) => ({
+    ? [...tasks, ...library, daily(now)].map((p) => ({
         ...publicPuzzle(p),
+        xp: points(p.id),
         due: "due" in p ? String(p.due) : "",
         homework: "audience" in p,
         record: own.get(p.id) ?? blank(p),
@@ -318,6 +379,7 @@ export function view(book: Book, u: User) {
   return {
     role: u.role,
     practice,
+    stats: stats(book, u, now),
     assigned,
     students: student ? [] : u.students,
     presets: student ? [] : library.map(publicPuzzle),
