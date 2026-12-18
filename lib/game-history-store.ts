@@ -32,4 +32,15 @@ export async function archiveFinished(r: Room, now = Date.now()) {
   const h = await readHistory();
   if (h.games.some((g) => g.code === r.code)) return;
   await changeHistory((state) => recordGame(state, r, now));
+  if (r.members.inviteId.startsWith("arena-")) {
+    const { events, sync } = await import("./arena-store");
+    const a = (await events()).find(
+      (a) =>
+        !a.finished &&
+        a.rounds
+          .at(-1)
+          ?.boards.some((g) => g.id === r.members?.inviteId && !g.score),
+    );
+    if (a) await sync(a);
+  }
 }
