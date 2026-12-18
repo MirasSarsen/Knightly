@@ -1,6 +1,33 @@
-import {configured,isAdmin} from '@/lib/auth';
-import {readAcademy} from '@/lib/store';
-import Dashboard from '@/components/academy/Dashboard';
-import AdminLogin from '@/components/academy/AdminLogin';
-export const dynamic='force-dynamic';
-export default async function Page(){return await isAdmin()?<Dashboard initial={await readAcademy()}/>:<AdminLogin configured={configured()}/>;}
+import { configured, isAdmin } from "@/lib/auth";
+import { readAcademy } from "@/lib/store";
+import { getProgress } from "@/lib/progress-store";
+import { collections } from "@/lib/academy";
+import Dashboard from "@/components/academy/Dashboard";
+import AdminLogin from "@/components/academy/AdminLogin";
+export const dynamic = "force-dynamic";
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ section?: string }>;
+}) {
+  if (!(await isAdmin())) return <AdminLogin configured={configured()} />;
+  const { section } = await searchParams;
+  const tab =
+    [...collections, "applications" as const].find((t) => t === section) ??
+    "overview";
+  const [db, reviews] = await Promise.all([
+    readAcademy(),
+    tab === "overview"
+      ? getProgress()
+          .then(
+            (p) =>
+              p.payments?.orders.filter((o) => o.status === "review").length ??
+              0,
+          )
+          .catch(() => null)
+      : null,
+  ]);
+  return (
+    <Dashboard key={tab} initial={db} initialTab={tab} reviews={reviews} />
+  );
+}
