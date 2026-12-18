@@ -1,3 +1,5 @@
+import Workouts from "@/components/workouts/Workouts";
+import Link from "next/link";
 import { configured, isAdmin } from "@/lib/auth";
 import { readAcademy } from "@/lib/store";
 import { getProgress } from "@/lib/progress-store";
@@ -12,9 +14,19 @@ export default async function Page({
 }) {
   if (!(await isAdmin())) return <AdminLogin configured={configured()} />;
   const { section } = await searchParams;
+  if (section === "tasks")
+    return (
+      <main className="shell section-space">
+        <Link prefetch={false} className="action" href="/dashboard">
+          ← Главное меню
+        </Link>
+        <Workouts admin />
+      </main>
+    );
   const tab =
-    [...collections, "applications" as const].find((t) => t === section) ??
-    "overview";
+    [...collections, "applications" as const].find(
+      (t) => t === (section === "oldTasks" ? "tasks" : section),
+    ) ?? "overview";
   const [db, reviews] = await Promise.all([
     readAcademy(),
     tab === "overview"

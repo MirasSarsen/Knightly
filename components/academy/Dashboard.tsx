@@ -50,7 +50,7 @@ const fields: Record<Collection, Field[]> = {
     { key: "group", label: "Группа" },
     { key: "due", label: "Срок", type: "date" },
     { key: "description", label: "Описание (необязательно)", type: "textarea" },
-    { key: "done", label: "Выполнено", type: "checkbox" },
+    { key: "done", label: "Закрыть старую запись", type: "checkbox" },
   ],
 };
 const empty = (c: Collection) =>
@@ -65,6 +65,7 @@ const empty = (c: Collection) =>
   );
 const names = {
   ...titles,
+  tasks: "Старые текстовые задания",
   tournaments: "Календарь турниров",
   applications: "Заявки на обучение",
   overview: "Что нужно сделать?",
@@ -73,7 +74,7 @@ const add = {
   students: "Добавить ученика",
   trainers: "Добавить тренера",
   schedule: "Добавить занятие",
-  tasks: "Добавить задание",
+  tasks: "Добавить текстовую запись",
   tournaments: "Добавить турнир",
 };
 const statuses = { new: "Новая", accepted: "Принята", declined: "Отклонена" };
@@ -360,7 +361,7 @@ export default function Dashboard({
               icon={BookOpen}
               href={section("tasks")}
               title="Задания"
-              hint="Управление заданиями групп"
+              hint="Назначить задачу на доске и посмотреть результаты"
             />
             <Tile
               icon={Trophy}
