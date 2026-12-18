@@ -33,12 +33,12 @@ export async function updateRoom(value:unknown,fn:(r:Room)=>void):Promise<Room>{
 // Invitation id + room code are stable across retries. No second room for a repeated accept.
 export async function openFriendlyRoom(i:Invitation,me:string){
  if(i.status!=='accepted'||(i.white!==me&&i.black!==me))throw new RoomError('Доступ запрещён.',403);
- const fresh=()=>newFriendlyRoom(i.code,i.id,i.white,i.black,i.control);
+ const fresh=()=>newFriendlyRoom(i.code,i.id,i.white,i.black,i.control,Date.now(),!!i.rated);
  if(!cloudEnabled()){
   if(!existsSync(join(dir(),normalizeCode(i.code)+'.json')))saveRoom(fresh());
-  const room=updateLocalRoom(i.code,r=>{if(r.members?.inviteId!==i.id||r.members.w!==i.white||r.members.b!==i.black)throw new RoomError('Конфликт комнаты.',409);readyFriendly(r,me);});return {room,token:memberToken(room,me)};
+  const room=updateLocalRoom(i.code,r=>{if(r.members?.inviteId!==i.id||r.members.w!==i.white||r.members.b!==i.black||!!r.rated!==!!i.rated)throw new RoomError('Конфликт комнаты.',409);readyFriendly(r,me);});return {room,token:memberToken(room,me)};
  }
  const first=await cloudRead<Room>('knightly_rooms',i.code);if(!first){const r=fresh();await cloudInsert('knightly_rooms',i.code,{...r,realtimeTopic:roomTopic(r)});}
- for(let attempt=0;attempt<5;attempt++){try{const room=await updateRoom(i.code,r=>{if(r.members?.inviteId!==i.id||r.members.w!==i.white||r.members.b!==i.black)throw new RoomError('Конфликт комнаты.',409);readyFriendly(r,me);});return {room,token:memberToken(room,me)};}catch(e){if(!(e instanceof RoomError)||e.code!==409||attempt===4)throw e;}}
+ for(let attempt=0;attempt<5;attempt++){try{const room=await updateRoom(i.code,r=>{if(r.members?.inviteId!==i.id||r.members.w!==i.white||r.members.b!==i.black||!!r.rated!==!!i.rated)throw new RoomError('Конфликт комнаты.',409);readyFriendly(r,me);});return {room,token:memberToken(room,me)};}catch(e){if(!(e instanceof RoomError)||e.code!==409||attempt===4)throw e;}}
  throw new RoomError('Не удалось открыть партию.',503);
 }

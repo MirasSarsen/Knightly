@@ -2,7 +2,7 @@ import type {Academy} from './academy';
 import type {Progress} from './progress';
 import {canChat,member,shortName,type Social} from './league';
 import {isTimeControl,isColorChoice,type TimeControl} from './time-control';
-export type Invitation={id:string;from:string;to:string;white:string;black:string;control:TimeControl;code:string;at:number;expiresAt:number;status:'pending'|'accepted'|'declined'|'cancelled';acceptedAt?:number};
+export type Invitation={id:string;from:string;to:string;white:string;black:string;control:TimeControl;code:string;at:number;expiresAt:number;status:'pending'|'accepted'|'declined'|'cancelled';acceptedAt?:number;rated?:boolean};
 const ttl=10*60*1000,resumeTtl=7*86400000;
 export function invitations(s:Social){return s.invitations??(s.invitations=[]);}
 export function createInvitation(db:Academy,p:Progress,s:Social,me:string,peer:string,control:unknown,color:unknown,id:string,code:string,randomWhite:boolean,now:number){

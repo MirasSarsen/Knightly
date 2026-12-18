@@ -22,3 +22,8 @@ async function call<T>(table:Table,query:Record<string,string>,method='GET',body
 export async function cloudRead<T>(table:Table,id:string):Promise<Row<T>|null>{const rows=await call<Row<T>[]>(table,{id:`eq.${id}`,select:'id,revision,state'});return rows[0]??null;}
 export async function cloudInsert<T extends object>(table:Table,id:string,state:T,revision=0){const rows=await call<Row<T>[]>(table,{on_conflict:'id'},'POST',{id,revision,state},'resolution=ignore-duplicates,return=representation');return rows.length===1;}
 export async function cloudCAS<T extends object>(table:Table,id:string,revision:number,state:T){const rows=await call<Row<T>[]>(table,{id:`eq.${id}`,revision:`eq.${revision}`},'PATCH',{revision:revision+1,state},'return=representation');return rows.length===1;}
+
+// Account ids originate from the authenticated passport, not a request parameter.
+export async function cloudMemberRooms<T>(id:string):Promise<T[]>{
+ const rows=await Promise.all(['w','b'].map(color=>call<{state:T}[]>('knightly_rooms',{[`state->members->>${color}`]:`eq.${id}`,select:'state',order:'state->>updatedAt.desc',limit:'50'})));return rows.flat().map(r=>r.state);
+}
