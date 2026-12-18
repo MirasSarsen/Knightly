@@ -294,3 +294,16 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
  .entry-steps li::before {position:absolute;left:16px;}
  .entry-steps strong {margin-top:0;}
 }
+
+.arena {display:grid;gap:18px;max-width:1000px;overflow-wrap:anywhere}
+.arena > *, .arena label {min-width:0}
+.arena h2 {font-size:clamp(21px,3vw,27px);font-weight:700}
+.arena .action {min-height:48px;white-space:normal}
+.arena .field {display:block;width:100%;margin-top:6px}
+.arena-board {display:flex;flex-wrap:wrap;align-items:center;gap:14px;border-top:1px solid #30404a;padding:15px 0 4px;margin-top:12px}
+.arena-board > div {flex:1 1 210px}
+.arena-board strong {font-size:18px}
+.award {width:min(94%,760px);margin:24px auto;padding:clamp(18px,5vw,44px);background:#fffcf2;border:7px double #977337;color:#163731;text-align:center;overflow-wrap:anywhere;display:grid;justify-items:center;gap:14px}
+.award h1,.award h2 {font-family:Georgia,serif;font-size:clamp(25px,5vw,44px);line-height:1.1;font-weight:bold}
+.award h2 {color:#795519}
+@media print {body:has(.award){background:white}.award{width:100%;margin:0;gap:10px;padding:20px;break-inside:avoid}.award button{display:none}}

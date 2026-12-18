@@ -107,6 +107,7 @@ function ClockPanel({
   );
 }
 export default function OnlineGame() {
+  const [arena, setArena] = useState("");
   const [lastRevision, setLastRevision] = useState<number>();
   const [session, setSession] = useState<RoomSession | null>(null),
     [room, setRoom] = useState<RoomView | null>(null),
@@ -133,8 +134,11 @@ export default function OnlineGame() {
       const url = new URL(window.location.href),
         invited = (url.searchParams.get("room") || "").toUpperCase(),
         ratedId = url.searchParams.get("rated") || "",
-        matchId = ratedId || url.searchParams.get("match") || "";
+        eventId = url.searchParams.get("event") || "",
+        boardId = eventId && url.searchParams.get("board"),
+        matchId = boardId || ratedId || url.searchParams.get("match") || "";
       setCode(invited);
+      if (boardId) setArena(eventId);
       setMatch(matchId);
       if (matchId) {
         const controller = new AbortController();
@@ -142,8 +146,14 @@ export default function OnlineGame() {
         void (async () => {
           try {
             const data = await request(
-              ratedId ? "/api/chess/matchmaking" : "/api/league/invitations",
-              { action: "open", id: matchId },
+              boardId
+                ? "/api/arena"
+                : ratedId
+                  ? "/api/chess/matchmaking"
+                  : "/api/league/invitations",
+              boardId
+                ? { action: "open", event: eventId, board: boardId }
+                : { action: "open", id: matchId },
               undefined,
               controller.signal,
             );
@@ -279,6 +289,10 @@ export default function OnlineGame() {
     setPromotion([]);
   }
   function clearSession() {
+    if (arena) {
+      window.location.assign("/arena?event=" + encodeURIComponent(arena));
+      return;
+    }
     if (match) {
       window.location.assign(
         new URLSearchParams(window.location.search).has("rated")
@@ -456,7 +470,9 @@ export default function OnlineGame() {
         <button className="action" onClick={() => window.location.reload()}>
           Повторить подключение
         </button>
-        <button className="action" onClick={clearSession}>Вернуться назад</button>
+        <button className="action" onClick={clearSession}>
+          Вернуться назад
+        </button>
       </section>
     );
   if (!session)
@@ -696,7 +712,7 @@ export default function OnlineGame() {
                 clearSession();
             }}
           >
-            В лобби
+            {arena ? "К турниру" : "В лобби"}
           </button>
         </div>
         {notice && (
@@ -706,7 +722,18 @@ export default function OnlineGame() {
         )}
       </div>
       <aside className="space-y-4">
-        {room.rated ? (
+        {arena ? (
+          <section className="panel">
+            <strong>Турнирная партия</strong>
+            <p>
+              После завершения результат попадёт в таблицу турнира. Личный
+              рейтинг не меняется.
+            </p>
+            <button className="action primary mt-3" onClick={clearSession}>
+              Турнирная таблица
+            </button>
+          </section>
+        ) : room.rated ? (
           <section className="panel">
             <span className="eyebrow">РЕЙТИНГОВАЯ ПАРТИЯ</span>
             <p>
