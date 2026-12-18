@@ -40,8 +40,10 @@ type ButtonAsLink = {
 export default function Button(props: ButtonAsButton | ButtonAsLink) {
   if (props.as === "a") {
     const { as: _as, variant = "primary", size = "md", className = "", children, ...rest } = props;
+    void _as;
     return <a className={classes(variant, size, className)} {...rest}>{children}</a>;
   }
   const { as: _as, variant = "primary", size = "md", className = "", children, ...rest } = props;
+  void _as;
   return <button className={classes(variant, size, className)} {...rest}>{children}</button>;
 }
